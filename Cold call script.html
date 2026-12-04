@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Call script</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#16202a;--mute:#566474;--line:#d3dae1;--yes:#17703a;--yesbg:#dff3e6;--no:#ad2a22;--nobg:#fbe4e2;--mid:#8a5a00;--midbg:#fbefd0;--acc:#1d4f7a;--mark:#fff1a8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171e;--card:#192229;--ink:#e8eef3;--mute:#93a3b3;--line:#2b3946;--yes:#5fd08a;--yesbg:#173323;--no:#ff8a80;--nobg:#3a1c1a;--mid:#f2bf5a;--midbg:#3a2d12;--acc:#7cb8e8;--mark:#5b4d10}}
+:root[data-theme="dark"]{--bg:#10171e;--card:#192229;--ink:#e8eef3;--mute:#93a3b3;--line:#2b3946;--yes:#5fd08a;--yesbg:#173323;--no:#ff8a80;--nobg:#3a1c1a;--mid:#f2bf5a;--midbg:#3a2d12;--acc:#7cb8e8;--mark:#5b4d10}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.45}
+.top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.top input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:190px}
+.top .sp{flex:1}
+.tab{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tab.on{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.rules{padding:9px 18px;background:var(--midbg);color:var(--ink);border-bottom:1px solid var(--line);font-size:15px}
+.rules b{color:var(--mid)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:18px;max-width:1280px;margin:0 auto}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px}
+.step{font-weight:700;color:var(--acc);font-size:15px;margin-bottom:6px}
+.say{font-size:clamp(22px,2.4vw,31px);line-height:1.38;font-weight:700;margin:6px 0 14px;max-width:34em}
+.tip{color:var(--mute);font-size:15px;border-left:3px solid var(--line);padding-left:12px;margin:0 0 18px}
+mark{background:var(--mark);color:inherit;padding:0 3px;border-radius:3px}
+.opts{display:grid;gap:10px;margin-top:6px}
+.opt{display:flex;align-items:center;gap:12px;font:inherit;font-size:19px;font-weight:700;text-align:left;padding:15px 16px;border-radius:10px;border:2px solid;cursor:pointer;color:var(--ink)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:14px;color:var(--card)}
+.opt.y{background:var(--yesbg);border-color:var(--yes)}.opt.y .k{background:var(--yes)}
+.opt.n{background:var(--nobg);border-color:var(--no)}.opt.n .k{background:var(--no)}
+.opt.m{background:var(--midbg);border-color:var(--mid)}.opt.m .k{background:var(--mid)}
+.opt:hover{filter:brightness(.96)}
+.opt:focus-visible,.tab:focus-visible,.nav button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.end{border:2px solid var(--yes);background:var(--yesbg);border-radius:10px;padding:14px 18px}
+.end.bad{border-color:var(--mid);background:var(--midbg)}
+.end h3{margin:0 0 6px;font-size:18px}
+.end ul{margin:0;padding-left:20px}
+.nav{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.nav button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.trail{color:var(--mute);font-size:14px;margin-top:14px}
+aside h2{font-size:17px;margin:0 0 10px}
+details{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px}
+summary{cursor:pointer;padding:11px 14px;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+ ";color:var(--acc)}
+details[open] summary::before{content:"- "}
+details .a{padding:0 14px 12px;font-size:16px}
+details .a p{margin:0 0 8px}
+details .a button{font:inherit;font-size:14px;padding:5px 10px;border-radius:7px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;font-weight:700}
+.note{font-size:13px;color:var(--mute);margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="tab on" id="t1">Call 1: cold call</button>
+  <button class="tab" id="t2">Call 2: after they tried it</button>
+  <span class="sp"></span>
+  <input id="biz" placeholder="Their business name" aria-label="Their business name">
+</div>
+<div class="rules"><b>Say:</b> phone assistant, sample, link. <b>Never say:</b> AI, agent, automation, system. <b>Asked if it’s a computer?</b> Be honest: yes. No small talk. Smile.</div>
+<div class="wrap">
+  <main class="card" id="main"></main>
+  <aside>
+    <h2>If they say this</h2>
+    <p class="note">Open any time. “Go back to script” returns you to the step you were on.</p>
+    <div id="obj"></div>
+  </aside>
+</div>
+<script>
+const N={
+open:{s:"1. Opener",say:"Hi, I’m Theo. I set up a phone assistant that answers your business calls when you’re busy on a job, so you stop losing work to missed calls. Would you like to hear more, or is it not a good time?",tip:"Straight in. No “how are you”. Don’t say who you sell to or where you work.",o:[["“Sure, tell me more”","y","hook"],["“Not right now / I’m busy”","m","later"],["“Not interested”","n","no"]]},
+hook:{s:"2. One question",say:"Quick question: when you’re up a tree or running a saw, do calls ever go unanswered?",tip:"Let them answer. Don’t talk over them.",o:[["“Yeah, it happens”","y","pitch"],["“No, we catch them all”","n","always"]]},
+always:{s:"2b. Soft push",say:"Good, that’s rare. What about after hours, or when you’re on two jobs at once? Do a few still slip through?",o:[["“Yeah, some do”","y","pitch"],["“Never”","n","no"]]},
+pitch:{s:"3. The pitch",say:"Most people don’t leave a voicemail, they just call the next tree company. This picks up for you every time, finds out what they need, books the estimate on your calendar, and texts you the details. I already set one up with {biz}’s info so you can hear it yourself. Want to try it?",tip:"If they ask “what is it exactly”, say this again in your own words. Don’t add more.",o:[["“Yes / sure”","y","close"],["“Maybe, send me something”","m","close"],["“No”","n","no"]]},
+close:{s:"4. Get the email",say:"Great. It’s just a link. You tap it, call it, and hear it answer as {biz}. It’s free to try for 30 minutes, nothing to sign up for. What’s the best email to send it to?",tip:"Don’t bring up price. Only ask for the email.",o:[["Gives email","y","confirm"],["Won’t give email","n","nomail"]]},
+nomail:{s:"4b. Other way",say:"No problem, I can text you the link instead. What’s the best mobile number?",o:[["Gives number","y","confirm"],["Still no","n","no"]]},
+confirm:{s:"5. Lock it in",say:"Let me read that back. (Read it back letter by letter.) I’ll send it within the hour. Try it when you’re next at your phone, and I’ll call you to hear what you thought. Does tomorrow afternoon work?",o:[["“Yes, that works”","y","endbook"],["“Not sure / just send it”","m","endsend"]]},
+endbook:{end:1,s:"Done: booked",say:"Thanks, talk to you then.",todo:["Send the link within the hour","Set a reminder for the agreed time","Note the business name and what they said"]},
+endsend:{end:1,s:"Done: no time set",say:"No problem, I’ll send it now and check in with you in a few days.",todo:["Send the link within the hour","Reminder to call in 3 days"]},
+later:{s:"Not now",say:"Sure, no problem. Should I call you this evening, or tomorrow, or...?",o:[["Gives a time","y","endtime"],["“I don’t know”","m","latermail"]]},
+endtime:{end:1,s:"Done: callback set",say:"Perfect, I’ll call you then. Thanks.",todo:["Call at that exact time","Open with the same opener"]},
+latermail:{s:"Not now, no time",say:"No problem. Is it okay if I email you a sample link and call in a few days to see what you thought?",o:[["“Yes”","y","close"],["“No”","n","no"]]},
+no:{s:"They said no",say:"Alright, I won’t bother you any longer. (Say it with a smile.) One last question: is it okay if I call again in 3 months?",tip:"Don’t argue, don’t pitch again.",o:[["“Sure, whatever”","y","end3m"],["“No”","n","endno"]]},
+end3m:{end:1,bad:1,s:"Done: call back later",say:"Thanks for your time, take care.",todo:["Set a 3 month reminder","Repeat the same opener then"]},
+endno:{end:1,bad:1,s:"Done: no more calls",say:"No problem, thanks for your time, take care.",todo:["Mark as do not call"]},
+fu:{s:"Call 2: check in",say:"Hi, it’s Theo. I sent you the sample for {biz}. Did you get a chance to try it?",o:[["“Yes, I tried it”","y","fu_like"],["“Not yet” / “didn’t get it”","m","fu_try"]]},
+fu_try:{s:"Call 2: try it now",say:"No problem, it takes two minutes. Do you have your phone near you? You can try it while I wait.",tip:"If they didn’t get the email: resend it right now and tell them to check spam.",o:[["“Okay, trying it”","y","fu_like"],["“Not now”","m","endre"]]},
+fu_like:{s:"Call 2: their reaction",say:"What did you think?",tip:"Then stay quiet and let them talk.",o:[["Liked it","y","fu_next"],["Mixed / something felt off","m","fu_fix"],["Didn’t like it","n","no"]]},
+fu_next:{end:1,s:"Call 2: needs, then price",say:"Good. So I can set it up right for you: roughly how many calls do you get a week, who should get the text, and what days do you book estimates? Then I’ll give you an exact price.",todo:["Write down their answers","Give the price only after you know what they need","Agree the next step before hanging up"]},
+fu_fix:{end:1,bad:1,s:"Call 2: fix it",say:"What felt off? I can change what it says and how it answers, then you can try it again.",todo:["Write down exactly what they didn’t like","Fix the sample and resend","Call back in 2 days"]},
+endre:{end:1,bad:1,s:"Reschedule",say:"No problem. When’s a better time to call?",todo:["Call back at that time"]}
+};
+const OBJ=[
+["“Send me some info” / “email me”","Happy to. The best info is the sample itself, it’s a link you can try in a minute. What’s your email?","close"],
+["“How much is it?”","It depends on how many calls you get and what you want it to do, so I’d rather you try it first. Then I’ll give you an exact number, no pressure. Fair?","close"],
+["“What is it exactly?”","It answers your phone when you can’t. It finds out what the caller needs, books the estimate on your calendar, and texts you the details. I made one for {biz} so you can hear it.","close"],
+["“We already have someone / an answering service”","Good. Does that person pick up every call after hours and when you’re out on a job? You don’t have to change anything, just hear the sample for 30 minutes, free.","close"],
+["“Is it a robot / a computer?”","Yes, it’s a computer voice. It talks like a person and only does what you set: answers, takes the details, books the estimate. That’s why I’d rather you hear it than have me explain it.",null,"Always honest. Never deny it."],
+["“Where are you calling from?”","I’m in Bangladesh and I work with US businesses remotely. The sample is already built for {biz}, so you can judge it yourself.",null,"Short, straight, then back to the sample."],
+["“Is this a scam? Who are you?”","Fair question. I’m Theo, I build these phone assistants. I’m not asking for money or card details, just an email so you can try the sample.","close"],
+["“I don’t miss calls” / “my wife handles the phone”","That’s great. What about after hours, or when she’s out? One missed tree job can be worth hundreds. It’s a two minute sample, no cost.","close"],
+["“Customers won’t like it / sounds fake”","That’s exactly why the sample exists. You judge it. If it doesn’t sound good enough, you don’t use it.","close"],
+["“I’m busy right now”","Sure, no problem. Should I call you this evening, or tomorrow, or...?","later"]
+];
+let mode="open",cur="open",trail=[];
+const $=id=>document.getElementById(id);
+const esc=s=>{const d=document.createElement("div");d.textContent=s;return d.innerHTML};
+const fill=t=>esc(t).replace(/\{biz\}/g,()=>"<mark>"+(esc($("biz").value.trim())||"[their business]")+"</mark>");
+function go(id){trail.push(cur);cur=id;draw();window.scrollTo(0,0)}
+function back(){if(trail.length){cur=trail.pop();draw()}}
+function restart(m){mode=m||mode;cur=mode;trail=[];$("t1").classList.toggle("on",mode==="open");$("t2").classList.toggle("on",mode==="fu");draw()}
+function draw(){
+ const n=N[cur];let h='<div class="step">'+esc(n.s)+'</div><p class="say">'+fill(n.say)+'</p>';
+ if(n.tip)h+='<p class="tip">'+esc(n.tip)+'</p>';
+ if(n.end){h+='<div class="end'+(n.bad?' bad':'')+'"><h3>Next steps</h3><ul>'+n.todo.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'}
+ else{h+='<div class="opts">'+n.o.map((o,i)=>'<button class="opt '+o[1]+'" data-to="'+o[2]+'"><span class="k">'+(i+1)+'</span>'+esc(o[0])+'</button>').join('')+'</div>'}
+ h+='<div class="nav"><button id="bk">Back (Backspace)</button><button id="rs">Start over</button></div>';
+ $("main").innerHTML=h;
+ $("main").querySelectorAll(".opt").forEach(b=>b.onclick=()=>go(b.dataset.to));
+ $("bk").onclick=back;$("rs").onclick=()=>restart();
+}
+function drawObj(){
+ $("obj").innerHTML=OBJ.map((o,i)=>'<details><summary>'+esc(o[0])+'</summary><div class="a"><p>'+fill(o[1])+'</p>'+(o[3]?'<p class="note">'+esc(o[3])+'</p>':'')+(o[2]?'<button data-i="'+i+'">Go to this step</button>':'')+'</div></details>').join('');
+ $("obj").querySelectorAll("button").forEach(b=>b.onclick=()=>go(OBJ[b.dataset.i][2]));
+}
+$("biz").addEventListener("input",()=>{draw();drawObj()});
+$("t1").onclick=()=>restart("open");$("t2").onclick=()=>restart("fu");
+document.addEventListener("keydown",e=>{
+ if(e.target.tagName==="INPUT")return;
+ if(e.key==="Backspace"){e.preventDefault();back();return}
+ const i=parseInt(e.key,10);const n=N[cur];
+ if(!n.end&&i>=1&&i<=n.o.length)go(n.o[i-1][2]);
+});
+draw();drawObj();
+</script>
+</body>
+</html>
