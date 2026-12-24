@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ringlume — Cold Call &amp; Follow-Up Script</title>
+<title>Ringlume — Cold Call, Follow-Up &amp; Onboarding Script</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,12 +114,15 @@ details[open] .chev { transform: rotate(180deg); }
   <header class="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-3">
       <img src="logo.svg" alt="Ringlume" class="h-8 w-auto shrink-0">
-      <div class="inline-flex items-center rounded-lg bg-muted p-1 border border-border" role="tablist" aria-label="Call Mode">
-        <button id="t1" role="tab" aria-selected="true" class="font-ui text-sm font-semibold px-3.5 py-1.5 rounded-md transition-colors bg-card text-foreground shadow-sm">
+      <div class="inline-flex items-stretch w-full sm:w-auto rounded-lg bg-muted p-1 border border-border" role="tablist" aria-label="Call Mode">
+        <button id="t1" role="tab" aria-selected="true" class="font-ui flex-1 sm:flex-none sm:whitespace-nowrap min-w-0 text-xs sm:text-sm font-semibold px-1 sm:px-3.5 py-1.5 leading-tight rounded-md transition-colors bg-card text-foreground shadow-sm">
           Call 1: Cold Call
         </button>
-        <button id="t2" role="tab" aria-selected="false" class="font-ui text-sm font-semibold px-3.5 py-1.5 rounded-md transition-colors text-muted-foreground hover:text-foreground">
+        <button id="t2" role="tab" aria-selected="false" class="font-ui flex-1 sm:flex-none sm:whitespace-nowrap min-w-0 text-xs sm:text-sm font-semibold px-1 sm:px-3.5 py-1.5 leading-tight rounded-md transition-colors text-muted-foreground hover:text-foreground">
           Call 2: Follow-Up
+        </button>
+        <button id="t3" role="tab" aria-selected="false" class="font-ui flex-1 sm:flex-none sm:whitespace-nowrap min-w-0 text-xs sm:text-sm font-semibold px-1 sm:px-3.5 py-1.5 leading-tight rounded-md transition-colors text-muted-foreground hover:text-foreground">
+          Call 3: Onboarding
         </button>
       </div>
 
@@ -180,6 +183,7 @@ details[open] .chev { transform: rotate(180deg); }
 
     <!-- Right: Objections & Ringlume FAQs Accordion -->
     <aside class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-4 sm:p-5 lg:sticky lg:top-20">
+      <div id="salesAside">
       <div class="flex items-center justify-between gap-2 mb-1">
         <h2 class="font-ui text-base font-semibold tracking-tight">If they say this</h2>
         <span id="faqCount" class="font-ui text-xs font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground"></span>
@@ -196,6 +200,15 @@ details[open] .chev { transform: rotate(180deg); }
       </div>
 
       <div id="obj" class="space-y-2 max-h-[calc(100vh-250px)] overflow-y-auto pr-0.5"></div>
+      </div>
+      <div id="notesAside" hidden>
+        <label for="onboardNotes" class="font-ui text-base font-semibold tracking-tight">Onboarding notes</label>
+        <p id="notesGuidance" class="font-ui text-xs text-muted-foreground mt-1 mb-3">Notes stay when you switch tabs or start over, but disappear when you reload the page. Press / to focus notes.</p>
+        <textarea id="onboardNotes" rows="10" autocomplete="off" aria-describedby="notesGuidance" placeholder="Add your notes here..."
+          class="font-ui text-sm w-full px-3 py-2 rounded-md border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"></textarea>
+        <button id="copyNotes" type="button" class="font-ui inline-flex items-center gap-1.5 px-3.5 py-2 mt-3 rounded-md border border-border bg-secondary text-secondary-foreground text-sm font-medium hover:bg-accent transition-colors">Copy notes</button>
+        <p id="copyNotesStatus" role="status" class="font-ui text-xs text-muted-foreground mt-2"></p>
+      </div>
     </aside>
 
   </div>
@@ -436,6 +449,142 @@ const N = {
     s: "Reschedule",
     say: "No problem. When’s a better time to call?",
     todo: ["Call back at that exact time"]
+  },
+  onboard: {
+    s: "1. What’s missing",
+    say: "Glad to have you on board! Before we set up the phone assistant for {biz}, can you walk me through a recent call you wish had gone differently?",
+    tip: "Use your notes from Call 2. Listen for where things broke down: nobody picked up, details got lost, or a callback came too late.",
+    o: [
+      ["They gave an example", "y", "on_goal"],
+      ["Nothing comes to mind", "m", "on_routine"]
+    ]
+  },
+  on_routine: {
+    s: "1b. Current routine",
+    say: "Let’s say someone calls for an estimate while everyone’s out on a job. What happens from the first ring until someone gets back to them?",
+    tip: "Ask which part takes the most time or leaves the caller waiting.",
+    o: [["Next: what they want", "y", "on_goal"]]
+  },
+  on_goal: {
+    s: "2. What success looks like",
+    say: "How would you want that call to go instead? A month from now, what would tell you this is working?",
+    tip: "Pick one result to check together, like more estimates booked or every urgent message reaching the right person.",
+    o: [["Next: when to answer", "y", "on_hours"]]
+  },
+  on_hours: {
+    s: "3. Phone coverage",
+    say: "Which number should we cover? Should the assistant answer right away, give your team a few rings first, or only pick up after hours?",
+    tip: "Confirm business hours, time zone, weekends, holidays, and exactly how long to let the phone ring.",
+    o: [["Next: services and area", "y", "on_scope"]]
+  },
+  on_scope: {
+    s: "4. Services and area",
+    say: "What kinds of jobs do you want more of, and which towns do you cover? What should we say if a job isn’t a fit?",
+    tip: "Get specific about excluded services, ZIP codes, minimum job size, and any referrals they approve.",
+    o: [["Next: greeting and voice", "y", "on_voice"]]
+  },
+  on_voice: {
+    s: "5. Greeting and voice",
+    say: "If I called {biz} right now, how would you like to hear the phone answered?",
+    tip: "Get their exact greeting. Confirm name pronunciation, preferred tone, languages, and any wording to use or avoid.",
+    o: [["Next: common questions", "y", "on_answers"]]
+  },
+  on_answers: {
+    s: "6. Approved answers",
+    say: "What do callers ask you most often? If someone asks about price, what can we tell them before you’ve seen the job?",
+    tip: "Ask for an up-to-date service list or FAQ. Mark which prices are approved and which questions only their team can answer.",
+    o: [["Next: caller details", "y", "on_intake"]]
+  },
+  on_intake: {
+    s: "7. Caller details",
+    say: "When you get a new request, what do you need to know before you can help? What’s different if it’s an existing customer?",
+    tip: "Confirm required details such as name, callback number, job address, type of work, and urgency. Ask what not to collect.",
+    o: [["Next: tools and preferences", "y", "on_tools"]]
+  },
+  on_tools: {
+    s: "8. Tools and preferences",
+    say: "What do you use today for phones, scheduling, and keeping track of customers? Which tools do you want to keep, and is there anything you’d rather switch to?",
+    tip: "Get the phone provider, calendar, CRM or job software, and preferred messaging apps. A paper calendar or no preference is fine. Don’t promise a connection before checking it.",
+    o: [
+      ["They have tools to connect", "y", "on_connect"],
+      ["No tools to connect yet", "m", "on_action"]
+    ]
+  },
+  on_connect: {
+    s: "8b. Connections",
+    say: "When a call ends, where should the details show up? Can you walk me through what you’d expect to see there?",
+    tip: "Identify the main customer record, fields to update, and who can authorize access. Arrange a secure invite later, never ask for passwords.",
+    o: [["Next: booking or callback", "y", "on_action"]]
+  },
+  on_action: {
+    s: "9. Booking or callback",
+    say: "When someone wants an estimate, should the assistant book a time on the spot or take a message so your team can call back?",
+    tip: "If it depends on the job, note which requests qualify for booking and which need a callback.",
+    o: [
+      ["Book some or all estimates", "y", "on_booking"],
+      ["Take messages only", "m", "on_callback"]
+    ]
+  },
+  on_booking: {
+    s: "9b. Booking rules",
+    say: "Whose calendar should we check, and which times can we offer? How much time should we leave for each visit and the drive to the next one?",
+    tip: "Confirm how far ahead to book, daily limits, cancellations, and rescheduling. If there’s no confirmed opening, don’t promise a time.",
+    o: [["Next: when a callback is needed", "y", "on_callback"]]
+  },
+  on_callback: {
+    s: "10. Callbacks",
+    say: "If someone needs a call back, who handles it? What’s a realistic time frame we can give them, especially after hours?",
+    tip: "Confirm what to say if the team can’t commit to a specific time.",
+    o: [["Next: urgent calls", "y", "on_urgent"]]
+  },
+  on_urgent: {
+    s: "11. Urgent calls and transfers",
+    say: "What needs a person right away? Who should we try first, and what should happen if they don’t pick up?",
+    tip: "Get daytime and after-hours numbers, backup contacts, and the exact fallback message. Separate urgent jobs from immediate danger requiring emergency services.",
+    o: [["Next: updates and privacy", "y", "on_updates"]]
+  },
+  on_updates: {
+    s: "12. Call summaries",
+    say: "Who should get the summary after each call, and how would they like to get it? Which calls need an immediate alert?",
+    tip: "Read back the text numbers or email addresses. Confirm what goes in the summary and who should receive sensitive details.",
+    o: [["Next: privacy preferences", "y", "on_privacy"]]
+  },
+  on_privacy: {
+    s: "13. Privacy and notices",
+    say: "What should callers hear about who’s answering or whether calls are recorded? Are there any details you don’t want kept or sent by text?",
+    tip: "Note their privacy and retention requirements. Verify recording, disclosure, and messaging consent requirements before launch.",
+    o: [["Next: test calls and approval", "y", "on_test"]]
+  },
+  on_test: {
+    s: "14. Test calls and approval",
+    say: "Let’s pick a couple of real calls to try before we go live. What should happen on each one, and who’ll listen and give us the go-ahead?",
+    tip: "Try a routine request and a tricky one, like an urgent call with no answer. Read back the plan, confirm missing details, and agree on a review date.",
+    o: [
+      ["Plan confirmed", "y", "on_done"],
+      ["Still need details", "m", "on_pending"]
+    ]
+  },
+  on_pending: {
+    end: 1,
+    bad: 1,
+    s: "Call 3: follow-up needed",
+    say: "I’ll send you a recap with the open questions. Who can help fill in those details, and when should we check back in?",
+    todo: [
+      "Copy the notes into the client’s build brief before reloading",
+      "Send the open questions to the agreed contacts with a follow-up date",
+      "Keep unconfirmed rules out of the live setup until reviewed and approved"
+    ]
+  },
+  on_done: {
+    end: 1,
+    s: "Call 3: ready to build",
+    say: "Thanks, that gives us what we need to build the first version for {biz}. I’ll send you the recap, then we’ll try those calls together before anything goes live.",
+    todo: [
+      "Copy the notes into the client’s build brief before reloading and send the recap",
+      "Verify tool compatibility and arrange any required access by secure invitation",
+      "Test the agreed calls, including transfers, fallback messages, and alerts",
+      "Get the client’s approval before routing live calls, then schedule a results check"
+    ]
   }
 };
 
@@ -525,12 +674,14 @@ function restart(m) {
   mode = m || mode;
   cur = mode;
   trail = [];
-  const t1 = $("t1"), t2 = $("t2");
-  const isOpen = mode === "open";
-  t1.setAttribute("aria-selected", String(isOpen));
-  t2.setAttribute("aria-selected", String(!isOpen));
-  t1.className = "font-ui text-sm font-semibold px-3.5 py-1.5 rounded-md transition-colors " + (isOpen ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground");
-  t2.className = "font-ui text-sm font-semibold px-3.5 py-1.5 rounded-md transition-colors " + (!isOpen ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground");
+  [["t1", "open"], ["t2", "fu"], ["t3", "onboard"]].forEach(([id, tabMode]) => {
+    const tab = $(id), selected = mode === tabMode;
+    tab.setAttribute("aria-selected", String(selected));
+    ["bg-card", "text-foreground", "shadow-sm"].forEach(cls => tab.classList.toggle(cls, selected));
+    ["text-muted-foreground", "hover:text-foreground"].forEach(cls => tab.classList.toggle(cls, !selected));
+  });
+  $("salesAside").hidden = mode === "onboard";
+  $("notesAside").hidden = mode !== "onboard";
   draw();
 }
 
@@ -677,12 +828,33 @@ $("objSearch").addEventListener("input", drawObj);
 $("clearSearch").addEventListener("click", () => { $("objSearch").value = ""; drawObj(); $("objSearch").focus(); });
 $("t1").addEventListener("click", () => restart("open"));
 $("t2").addEventListener("click", () => restart("fu"));
+$("t3").addEventListener("click", () => restart("onboard"));
+$("onboardNotes").addEventListener("input", () => { $("copyNotesStatus").textContent = ""; });
+$("copyNotes").addEventListener("click", async () => {
+  const notes = $("onboardNotes"), status = $("copyNotesStatus");
+  const value = notes.value;
+  if (!value.trim()) {
+    status.textContent = "Add notes before copying.";
+    return;
+  }
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(value);
+    if (notes.value === value) status.textContent = "Notes copied.";
+  } catch (e) {
+    if (notes.value !== value) return;
+    notes.focus();
+    notes.select();
+    status.textContent = "Notes selected. Copy them manually.";
+  }
+});
 $("themeBtn").addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") !== "dark"));
 
 document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA") return;
   if (e.key === "/" && e.target.tagName !== "INPUT") {
     e.preventDefault();
-    $("objSearch").focus();
+    $(mode === "onboard" ? "onboardNotes" : "objSearch").focus();
     return;
   }
   if (e.key === "Escape" && e.target === $("objSearch")) {
